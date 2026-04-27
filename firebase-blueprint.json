@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "Audit": {
+      "title": "Audit",
+      "description": "A bias audit session",
+      "type": "object",
+      "properties": {
+        "scenarioId": { "type": "string" },
+        "datasetName": { "type": "string" },
+        "numberOfRecords": { "type": "string" },
+        "outcomeVariable": { "type": "string" },
+        "timePeriod": { "type": "string" },
+        "sensitiveAttributes": { "type": "array", "items": { "type": "string" } },
+        "fairnessMetrics": { "type": "array", "items": { "type": "string" } },
+        "thresholds": {
+          "type": "object",
+          "properties": {
+            "disparateImpact": { "type": "integer" },
+            "maxDisparity": { "type": "integer" }
+          }
+        },
+        "status": { "type": "string", "enum": ["draft", "analyzing", "completed"] },
+        "aiSummary": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scenarioId", "datasetName", "userId"]
+    },
+    "Remediation": {
+      "title": "Remediation",
+      "description": "Applied remediation for a specific audit",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string" },
+        "strategy": { "type": "string" },
+        "appliedAt": { "type": "string", "format": "date-time" },
+        "improvementPp": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["auditId", "strategy", "userId"]
+    },
+    "MonitoringLog": {
+      "title": "MonitoringLog",
+      "description": "Post-deployment monitoring logs for bias drift",
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "driftDetected": { "type": "boolean" },
+        "metricValue": { "type": "number" },
+        "message": { "type": "string" }
+      },
+      "required": ["auditId", "timestamp", "driftDetected"]
+    }
+  },
+  "firestore": {
+    "audits/{auditId}": {
+      "schema": "Audit",
+      "description": "Collection of bias audits"
+    },
+    "audits/{auditId}/remediations/{remediationId}": {
+      "schema": "Remediation",
+      "description": "Remediations applied to an audit"
+    },
+    "audits/{auditId}/monitoring_logs/{logId}": {
+      "schema": "MonitoringLog",
+      "description": "Drift monitoring logs"
+    }
+  }
+}

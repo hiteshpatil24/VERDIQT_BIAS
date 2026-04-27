@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isTimestamp(val) {
+      return val is timestamp || (val is string && val.size() <= 50);
+    }
+
+    // Audit Validation
+    function isValidAudit(data) {
+      return data.keys().hasAll(['scenarioId', 'datasetName', 'userId']) 
+        && data.scenarioId is string && data.scenarioId.size() <= 100
+        && data.datasetName is string && data.datasetName.size() <= 200
+        && data.userId == request.auth.uid;
+    }
+
+    match /audits/{auditId} {
+      allow create: if isSignedIn() && isValidId(auditId) && isValidAudit(request.resource.data);
+      allow get: if isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update: if isOwner(resource.data.userId) && isValidAudit(request.resource.data);
+      allow delete: if isOwner(resource.data.userId);
+
+      // Subcollections
+      match /remediations/{remediationId} {
+        allow create, read, update, delete: if isOwner(get(/databases/$(database)/documents/audits/$(auditId)).data.userId);
+      }
+
+      match /monitoring_logs/{logId} {
+        allow create, read, update, delete: if isOwner(get(/databases/$(database)/documents/audits/$(auditId)).data.userId);
+      }
+    }
+  }
+}
