@@ -1,0 +1,61 @@
+# This file specifies files that are *not* uploaded to Google Cloud
+# using gcloud. It follows the same syntax as .gitignore.
+
+# Node.js dependencies:
+node_modules/
+
+# Git files:
+.git
+.gitignore
+
+# IDE files:
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local environment files:
+.env
+.env.local
+.env.*.local
+
+# Build artifacts (except dist which we need):
+dist-ssr/
+*.local
+
+# Testing:
+coverage/
+.nyc_output/
+
+# Logs:
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Misc:
+.DS_Store
+*.pem
+.cache
+.parcel-cache
+
+# Documentation (keep in repo, don't deploy):
+*.md
+!README.md
+
+# Development files:
+.eslintrc.cjs
+.prettierrc
+stylelint.config.js
+vite.config.ts.timestamp-*
+
+# Check scripts (not needed in production):
+check-bq.js
+check-*.js
+
+# Large data files:
+*.csv
+!compas-sample.csv
